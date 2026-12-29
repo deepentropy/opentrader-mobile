@@ -1,0 +1,37 @@
+{
+  "name": "opentrader-mobile",
+  "version": "0.1.0",
+  "description": "OpenTrader for Android: charts and watchlists.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "postinstall": "node scripts/prepare.mjs",
+    "prepare:desktop": "node scripts/prepare.mjs",
+    "sync:desktop": "node scripts/sync-desktop.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "node scripts/typecheck.mjs",
+    "test": "vitest run",
+    "bindings": "cd src-tauri && cargo test --lib export_bindings",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.11.0",
+    "@tauri-apps/plugin-opener": "2.5.4",
+    "@tauri-apps/plugin-store": "2.4.3",
+    "fancy-canvas": "2.1.0",
+    "flag-icons": "7.5.0",
+    "lightweight-charts": "5.4.0",
+    "solid-js": "1.9.13"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.3",
+    "esbuild": "0.25.12",
+    "lightweight-charts-indicators": "0.30.0",
+    "oakscriptjs": "0.29.0",
+    "typescript": "5.6.3",
+    "vite": "6.4.3",
+    "vite-plugin-solid": "2.11.12",
+    "vitest": "5.0.4"
+  }
+}

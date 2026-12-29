@@ -1,0 +1,42 @@
+[package]
+name = "opentrader-mobile"
+version = "0.1.0"
+description = "OpenTrader for Android: charts and watchlists"
+authors = ["OpenTrader contributors"]
+edition = "2021"
+publish = false
+
+[lib]
+name = "opentrader_mobile_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# The data side of the desktop app (market data through the gateway, history, live quotes), read from the opentrader
+# checkout this repository pins (the `opentrader` submodule). Its `tauri` feature gives the event payloads their
+# typed bindings.
+opentrader-core = { path = "../opentrader/src-tauri/crates/core", features = ["tauri"] }
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+# The saved settings and lists (the desktop app's kv store, src/data/kv.ts).
+tauri-plugin-store = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+specta = "2.0.0-rc.25"
+specta-typescript = "0.0.12"
+tauri-specta = { version = "2.0.0-rc.25", features = ["derive", "typescript"] }
+tokio = { version = "1", features = ["full"] }
+
+# HTTPS and the market stream go through native-tls, which is OpenSSL on Android: built into the library, as the
+# system has none an app may link to.
+[target.'cfg(target_os = "android")'.dependencies]
+openssl = { version = "0.10", features = ["vendored"] }
+
+# The phone's build: small, since every architecture's copy is in the package people download.
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 4
+strip = true

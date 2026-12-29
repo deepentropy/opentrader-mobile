@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "module": "ESNext",
+    "lib": ["ES2020", "ES2022.Intl", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true,
+
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
+    "types": ["vite/client"],
+
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+
+    /* The desktop app's code (the `opentrader` submodule) is read from source; its drawing core from the checkout
+       scripts/prepare.mjs makes (.deps/). Their packages are this project's. */
+    "baseUrl": ".",
+    "paths": {
+      "@desktop/*": ["./opentrader/src/*"],
+      "lightweight-charts": ["./node_modules/lightweight-charts"],
+      "lightweight-charts-drawing/core/*": ["./.deps/lightweight-charts-drawing/src/core/*"],
+      "lightweight-charts-drawing/runtime/*": ["./.deps/lightweight-charts-drawing/src/runtime/*"]
+    }
+  },
+  "include": ["src", "opentrader/src/vite-env.d.ts", "opentrader/src/virtual-indicator-manifest.d.ts"]
+}

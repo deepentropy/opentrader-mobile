@@ -1,0 +1,7 @@
+# OpenSSL is built from source for Android (Cargo.toml). Its build looks for `<target>-ranlib`, which the NDK does
+# not have: it is the NDK's llvm-ranlib, found on PATH (the NDK's toolchains/llvm/prebuilt/<host>/bin).
+[env]
+RANLIB_aarch64_linux_android = "llvm-ranlib"
+RANLIB_armv7_linux_androideabi = "llvm-ranlib"
+RANLIB_i686_linux_android = "llvm-ranlib"
+RANLIB_x86_64_linux_android = "llvm-ranlib"
