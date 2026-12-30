@@ -2,6 +2,8 @@
 # against this app (bindings, types, tests), built as a signed APK and published as the "nightly" pre-release. The
 # submodule's new commit is pushed to main once the build is made, so main is what the last build was made of.
 #
+# People get a build once it is released: `npm run release` (scripts/release.mjs) takes the nightly's two files.
+#
 # Nothing is built when neither repository changed since the last build.
 #
 # Secrets: OPENTRADER_GATEWAY_TOKEN (the data server's key, compiled in as in the desktop app),
@@ -30,6 +32,8 @@ env:
   NDK_VERSION: 28.2.13676358
   ANDROID_PLATFORM: android-36
   ANDROID_BUILD_TOOLS: 36.0.0
+  # The release key's certificate (SHA-256), which installed apps were signed with.
+  ANDROID_CERTIFICATE: fa9a3f12fc78d8aa9911e0c7e663f3947d785dabdf2dfca6325d696bba698f82
 
 jobs:
   nightly:
@@ -143,8 +147,11 @@ jobs:
           config="{\"version\":\"$version\",\"bundle\":{\"android\":{\"versionCode\":$((100000 + ${{ github.run_number }}))}}}"
           npx tauri android build --apk --target aarch64 armv7 --ci --config "$config"
           built=src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release.apk
-          "$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS/apksigner" verify --print-certs "$built" | head -3
+          signer=$("$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS/apksigner" verify --print-certs "$built" | head -3)
+          echo "$signer"
+          grep -qi "$ANDROID_CERTIFICATE" <<< "$signer" || { echo "::error::Not signed with the release key: phones would refuse it"; exit 1; }
           cp "$built" OpenTrader-nightly.apk
+          node scripts/release.mjs --manifest OpenTrader-nightly.apk "$version" $((100000 + ${{ github.run_number }})) > android.json
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "day=$(date -u +%d/%m/%Y)" >> "$GITHUB_OUTPUT"
           rm -f src-tauri/gen/android/keystore.properties "$RUNNER_TEMP/release.jks"
@@ -166,7 +173,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete nightly --yes --cleanup-tag 2>/dev/null || true
-          gh release create nightly OpenTrader-nightly.apk \
+          gh release create nightly OpenTrader-nightly.apk android.json \
             --prerelease \
             --target "$(git rev-parse HEAD)" \
             --title "Nightly build of ${{ steps.apk.outputs.day }}" \

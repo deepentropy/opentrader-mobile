@@ -74,6 +74,9 @@ export const [chartType, setChartType] = persisted<ChartType>("ot:mobile:chart-t
 export const [chartSession, setChartSession] = persisted<SessionId>("ot:mobile:session", { ...text<SessionId>(["RTH", "ETH"]), default: "RTH" });
 export const [showVolume, setShowVolume] = persisted<boolean>("ot:mobile:volume", { parse: (raw) => raw !== "0", format: (v) => (v ? "1" : "0"), default: true });
 
+/** When the app last looked for an update of its own (ms). */
+export const [updateCheckedAt, setUpdateCheckedAt] = persisted<number>("ot:mobile:update-check", { parse: (raw) => Number(raw) || undefined, format: String, default: 0 });
+
 // ── Short messages ──────────────────────────────────────────────────────────
 
 const [toast, setToast] = createSignal<string | null>(null);

@@ -15,6 +15,7 @@ async function boot(): Promise<void> {
   render(() => <App />, document.getElementById("root")!);
   document.getElementById("splash")?.remove();
   void startCloudSync();
+  void import("./update").then((m) => m.checkDaily());
 }
 
 void boot();

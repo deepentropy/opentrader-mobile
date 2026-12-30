@@ -9,6 +9,7 @@ import { FLAG_HEX, levelOf, type Group, type Row } from "@desktop/data/watchlist
 import { exchangeOf } from "@desktop/data/symbol-name";
 import { fmtPercent, formatLast } from "@desktop/window/right-rail/watchlist/format";
 import { go, openSheet } from "../state";
+import { updateState } from "../update";
 import { AccountIcon, DownIcon, SearchIcon } from "../ui/icons";
 import { longPress } from "../ui/long-press";
 
@@ -85,6 +86,11 @@ export function WatchlistScreen() {
           <AccountIcon />
         </button>
       </header>
+      <Show when={updateState().kind === "available"}>
+        <button type="button" class="update-bar" onClick={() => go({ name: "settings" })}>
+          {`OpenTrader ${updateState().version} is available`}
+        </button>
+      </Show>
       <div class="scroll">
         <Show
           when={items().length}

@@ -23,6 +23,7 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     webView.addJavascriptInterface(SystemBridge(), "OpenTraderSystem")
+    AppUpdate.changed = { webView.post { webView.evaluateJavascript("window.dispatchEvent(new Event('opentrader-update'))", null) } }
     ViewCompat.setOnApplyWindowInsetsListener(webView) { view, windowInsets ->
       val bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
       val keyboard = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
@@ -36,6 +37,16 @@ class MainActivity : TauriActivity() {
   inner class SystemBridge {
     @JavascriptInterface
     fun insets(): String = insets
+
+    /** The app's own updates: where they are, as JSON, and the two things the page can ask (AppUpdate.kt). */
+    @JavascriptInterface
+    fun updateState(): String = AppUpdate.state
+
+    @JavascriptInterface
+    fun checkUpdate() = AppUpdate.check(applicationContext)
+
+    @JavascriptInterface
+    fun installUpdate() = AppUpdate.install(applicationContext)
 
     /** The page's theme (it can differ from the system's): the system bars' icons are drawn to be read on it. */
     @JavascriptInterface

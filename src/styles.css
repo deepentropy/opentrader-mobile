@@ -719,6 +719,20 @@ button {
   outline-offset: 2px;
 }
 
+/* A new version of the app (src/update.ts), over the watchlist. */
+.update-bar {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 var(--edge);
+  border: 0;
+  border-bottom: 1px solid var(--ot-line);
+  background: var(--ot-surface-raised);
+  color: var(--ot-accent-text);
+  font: inherit;
+  font-size: 14px;
+  text-align: start;
+}
+
 /* ── Settings ────────────────────────────────────────────────────────────── */
 
 .settings {

@@ -13,6 +13,7 @@ import { commands } from "../bindings";
 import { setTheme, themeSetting, type ThemeSetting } from "../device";
 import { back, showToast } from "../state";
 import { BackIcon } from "../ui/icons";
+import { checkUpdate, installUpdate, updateLine, updateState, updatesHere } from "../update";
 import { Toggle } from "./sheets";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -170,6 +171,25 @@ export function SettingsScreen() {
                 </Show>
               </p>
             )}
+          </Show>
+          <Show when={updatesHere()}>
+            <div class="line">
+              <span class="line-text" classList={{ "is-error": updateState().kind === "error" }}>
+                {updateLine(updateState())}
+              </span>
+              <Show
+                when={updateState().kind === "available"}
+                fallback={
+                  <button type="button" class="btn" disabled={["checking", "downloading", "installing"].includes(updateState().kind)} onClick={checkUpdate}>
+                    Check for updates
+                  </button>
+                }
+              >
+                <button type="button" class="btn btn-main" onClick={installUpdate}>
+                  Install
+                </button>
+              </Show>
+            </div>
           </Show>
           <p class="note">Market data is delayed by 15 minutes unless your account has real-time data.</p>
           <p class="note" data-no-translate>
