@@ -13,6 +13,7 @@ import { commands } from "../bindings";
 import { setTheme, themeSetting, type ThemeSetting } from "../device";
 import { back, showToast } from "../state";
 import { BackIcon } from "../ui/icons";
+import { ServiceBar } from "../ui/ServiceBar";
 import { checkUpdate, installUpdate, updateLine, updateState, updatesHere } from "../update";
 import { Toggle } from "./sheets";
 
@@ -66,6 +67,7 @@ export function SettingsScreen() {
         </button>
         <span class="bar-heading">Account and settings</span>
       </header>
+      <ServiceBar />
       <div class="scroll settings">
         <section class="card">
           <h2>Account</h2>

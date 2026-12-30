@@ -11,6 +11,7 @@ import { fmtPercent, formatLast } from "@desktop/window/right-rail/watchlist/for
 import { go, openSheet } from "../state";
 import { updateState } from "../update";
 import { AccountIcon, DownIcon, SearchIcon } from "../ui/icons";
+import { ServiceBar } from "../ui/ServiceBar";
 import { longPress } from "../ui/long-press";
 
 type Item = { kind: "section"; group: Group; collapsed: boolean } | { kind: "row"; row: Row };
@@ -86,6 +87,7 @@ export function WatchlistScreen() {
           <AccountIcon />
         </button>
       </header>
+      <ServiceBar />
       <Show when={updateState().kind === "available"}>
         <button type="button" class="update-bar" onClick={() => go({ name: "settings" })}>
           {`OpenTrader ${updateState().version} is available`}

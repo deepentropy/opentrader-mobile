@@ -65,6 +65,7 @@ export const commands = {
 	localSeriesDelete: (name: string, base: string | null) => typedError<null, string>(__TAURI_INVOKE("local_series_delete", { name, base })),
 	localSeriesRename: (from: string, to: string) => typedError<null, string>(__TAURI_INVOKE("local_series_rename", { from, to })),
 	appBuildInfo: () => __TAURI_INVOKE<BuildInfo>("app_build_info"),
+	serviceStatus: () => __TAURI_INVOKE<ServiceStatus>("service_status"),
 };
 
 /** Events */
@@ -77,6 +78,7 @@ export const events = {
 	providerCapabilities: makeEvent<ProviderCapabilities>("provider-capabilities"),
 	secondAggregate: makeEvent<SecondAggregate>("second-aggregate"),
 	serverClockChanged: makeEvent<ServerClockChanged>("server-clock-changed"),
+	serviceStatus: makeEvent<ServiceStatus>("service-status"),
 	tradeTick: makeEvent<TradeTick>("trade-tick"),
 };
 
@@ -505,6 +507,13 @@ export type SecondAggregate = {
 export type ServerClockChanged = {
 	/**  How far the phone's clock is behind the server's, in milliseconds. */
 	offset: number | null,
+};
+
+export type ServiceStatus = {
+	/**  The server no longer serves this version: only an update brings the market data back. */
+	updateRequired: boolean,
+	/**  The code to quote to support when the server disabled this copy. */
+	disabled: string | null,
 };
 
 /**

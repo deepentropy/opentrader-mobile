@@ -17,12 +17,12 @@ import kotlin.concurrent.thread
 import org.json.JSONObject
 
 /**
- * The app's own updates. The public repository's `android` release holds the newest APK and `android.json`, which
- * names it (scripts/release.mjs). The page asks and shows (src/update.ts); nothing is installed without a tap here and
+ * The app's own updates. This repository's latest release holds the newest APK and `android.json`, which names it
+ * (scripts/release.mjs); the nightly builds are pre-releases, never the latest. The page asks and shows (src/update.ts); nothing is installed without a tap here and
  * Android's own confirmation, and Android refuses an APK that is not signed with the installed app's key.
  */
 object AppUpdate {
-  private const val RELEASE = "https://github.com/deepentropy/opentrader/releases/download/android/"
+  private const val RELEASES = "https://github.com/deepentropy/opentrader-mobile/releases/"
   private const val MAX_APK = 300L * 1024 * 1024
 
   /** What the page shows, as JSON: `kind` is idle, checking, current, available, downloading, installing or error. */
@@ -60,7 +60,7 @@ object AppUpdate {
     release = null
     set("checking")
     val installed = context.packageManager.getPackageInfo(context.packageName, 0).let { if (Build.VERSION.SDK_INT >= 28) it.longVersionCode else @Suppress("DEPRECATION") it.versionCode.toLong() }
-    val c = open("android.json")
+    val c = open("latest/download/android.json")
     try {
       // Nothing is released yet.
       if (c.responseCode == 404) return@start set("current")
@@ -98,7 +98,7 @@ object AppUpdate {
 
   private fun download(r: Release, to: File) {
     set("downloading", "percent" to 0)
-    val c = open(r.file)
+    val c = open("download/v${r.version}/${r.file}")
     try {
       if (c.responseCode != 200) throw IOException("HTTP ${c.responseCode}")
       val sha = MessageDigest.getInstance("SHA-256")
@@ -155,7 +155,7 @@ object AppUpdate {
     }
   }
 
-  private fun open(file: String): HttpURLConnection = (URL(RELEASE + file).openConnection() as HttpURLConnection).apply {
+  private fun open(path: String): HttpURLConnection = (URL(RELEASES + path).openConnection() as HttpURLConnection).apply {
     connectTimeout = 15_000
     readTimeout = 30_000
     useCaches = false

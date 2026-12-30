@@ -719,6 +719,23 @@ button {
   outline-offset: 2px;
 }
 
+/* The market data server does not serve this copy (src/ui/ServiceBar.tsx). */
+.service-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 8px var(--edge);
+  border-bottom: 1px solid var(--ot-line);
+  background: color-mix(in srgb, var(--ot-down) 16%, transparent);
+  color: var(--ot-down-text);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.service-bar .btn {
+  flex: none;
+}
+
 /* A new version of the app (src/update.ts), over the watchlist. */
 .update-bar {
   flex: none;

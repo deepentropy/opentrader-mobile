@@ -11,6 +11,7 @@ import { recordRecentSymbol } from "@desktop/data/recent-symbols";
 import { PriceChart, type LegendBar } from "../chart/PriceChart";
 import { back, chartInterval, chartSession, chartType, openSheet, setChartInterval, showToast, showVolume } from "../state";
 import { BackIcon, CandlesIcon, ListAddIcon, ListAddedIcon, MoreIcon } from "../ui/icons";
+import { ServiceBar } from "../ui/ServiceBar";
 
 /** The intervals a phone's strip always offers, with the account's favourites. */
 const USUAL_INTERVALS = ["5", "15", "60", "1D", "1W", "1M"];
@@ -79,6 +80,7 @@ export function ChartScreen(props: { symbol: string }) {
           {listed() ? <ListAddedIcon /> : <ListAddIcon />}
         </button>
       </header>
+      <ServiceBar />
 
       <div class="quote">
         <span class="quote-last">{price() ? formatLast(price()!.last, props.symbol) : "—"}</span>

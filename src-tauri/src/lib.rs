@@ -9,6 +9,7 @@
 mod commands;
 mod community;
 mod device;
+mod service;
 
 use opentrader_core::data::provider;
 use opentrader_core::data::types;
@@ -58,6 +59,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::local_series_delete,
             commands::local_series_rename,
             device::app_build_info,
+            service::service_status,
         ])
         .events(collect_events![
             types::ChartAggregate,
@@ -69,6 +71,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             types::ChartQuote,
             provider::capabilities::ProviderCapabilities,
             commands::ServerClockChanged,
+            service::ServiceStatus,
         ])
 }
 
@@ -112,6 +115,7 @@ pub fn run() {
             app.manage(opentrader_core::start(&host, &provider, token_file));
             app.manage(provider);
             commands::init_server_clock(app.handle());
+            service::init(app.handle());
             Ok(())
         })
         .run(tauri::generate_context!())

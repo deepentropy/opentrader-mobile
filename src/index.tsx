@@ -16,6 +16,7 @@ async function boot(): Promise<void> {
   document.getElementById("splash")?.remove();
   void startCloudSync();
   void import("./update").then((m) => m.checkDaily());
+  void import("./service").then((m) => m.followService()).catch((e) => console.warn("[service]", e));
 }
 
 void boot();
