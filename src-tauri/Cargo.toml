@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "OpenTrader for Android: charts and watchlists"
 authors = ["OpenTrader contributors"]
 edition = "2021"
+license = "MIT"
 publish = false
 
 [lib]

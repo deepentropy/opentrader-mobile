@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "OpenTrader for Android: charts and watchlists.",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "postinstall": "node scripts/prepare.mjs",
