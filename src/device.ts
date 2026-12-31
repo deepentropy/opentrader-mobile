@@ -43,8 +43,14 @@ function applyTheme(): void {
   const el = document.documentElement;
   el.classList.remove("theme-dark", "theme-light");
   el.classList.add(dark ? "theme-dark" : "theme-light");
-  system()?.setDarkTheme(dark);
+  // The launch screen is white in both themes: it keeps dark system bar icons (showSystemBars).
+  if (!document.getElementById("splash")) system()?.setDarkTheme(dark);
   setThemeVersion((n) => n + 1);
+}
+
+/** Once the launch screen is gone: the system bars' icons are drawn to be read on the app's theme. */
+export function showSystemBars(): void {
+  system()?.setDarkTheme(document.documentElement.classList.contains("theme-dark"));
 }
 
 /** The theme is the account's setting (the desktop app's key), so a change here follows to the other computers. */

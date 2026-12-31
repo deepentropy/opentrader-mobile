@@ -24,6 +24,14 @@ class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    // Dark icons on the white launch screen; the page then sets them for its own theme.
+    systemBarIcons(darkTheme = false)
+  }
+
+  private fun systemBarIcons(darkTheme: Boolean) {
+    val controller = WindowCompat.getInsetsController(window, window.decorView)
+    controller.isAppearanceLightStatusBars = !darkTheme
+    controller.isAppearanceLightNavigationBars = !darkTheme
   }
 
   override fun onNewIntent(intent: Intent) {
@@ -69,11 +77,7 @@ class MainActivity : TauriActivity() {
     /** The page's theme (it can differ from the system's): the system bars' icons are drawn to be read on it. */
     @JavascriptInterface
     fun setDarkTheme(dark: Boolean) {
-      runOnUiThread {
-        val controller = WindowCompat.getInsetsController(window, window.decorView)
-        controller.isAppearanceLightStatusBars = !dark
-        controller.isAppearanceLightNavigationBars = !dark
-      }
+      runOnUiThread { systemBarIcons(dark) }
     }
   }
 }
