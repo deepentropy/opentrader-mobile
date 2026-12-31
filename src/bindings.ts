@@ -28,6 +28,7 @@ const noLoopback = async (): Promise<Answer<never>> => ({ status: "error", error
 export const NONE_ON_THE_PHONE = {
   pluginsStatus: async (): Promise<{ port: number; listening: boolean; error: string | null; plugins: any[] }> => ({ port: 0, listening: false, error: null, plugins: [] }),
   pluginEvents: async (_symbol: string): Promise<Answer<any[]>> => ({ status: "ok", data: [] }),
+  pluginScripts: async (): Promise<any[]> => [],
   communityAuthListen: noLoopback,
   communityAuthWait: noLoopback,
   communityAuthCancel: async (): Promise<void> => {},

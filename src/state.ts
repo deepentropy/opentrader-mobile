@@ -15,6 +15,7 @@ export type Sheet =
   | { name: "lists" }
   | { name: "intervals" }
   | { name: "chart-options" }
+  | { name: "indicators" }
   | { name: "row"; ticker: string };
 type Entry = { screen: Screen; sheet: Sheet | null };
 
@@ -73,6 +74,9 @@ export const [chartInterval, setChartInterval] = persisted<string>("ot:mobile:in
 export const [chartType, setChartType] = persisted<ChartType>("ot:mobile:chart-type", { ...text(CHART_TYPES.map((t) => t.id)), default: "candle" });
 export const [chartSession, setChartSession] = persisted<SessionId>("ot:mobile:session", { ...text<SessionId>(["RTH", "ETH"]), default: "RTH" });
 export const [showVolume, setShowVolume] = persisted<boolean>("ot:mobile:volume", { parse: (raw) => raw !== "0", format: (v) => (v ? "1" : "0"), default: true });
+
+/** The indicators on the chart: a saved layout's or a template's (chart/indicator-sets.ts). */
+export const [indicatorSet, setIndicatorSet] = persisted<string>("ot:mobile:indicators", { parse: (raw) => raw || undefined, format: (v) => v, default: "latest" });
 
 /** When the app last looked for an update of its own (ms). */
 export const [updateCheckedAt, setUpdateCheckedAt] = persisted<number>("ot:mobile:update-check", { parse: (raw) => Number(raw) || undefined, format: String, default: 0 });

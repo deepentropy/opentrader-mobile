@@ -9,7 +9,9 @@ import { compareIntervals, favoriteIntervals, shortIntervalLabel } from "@deskto
 import { fmtChange, fmtPercent, fmtVolume, formatLast } from "@desktop/window/right-rail/watchlist/format";
 import { recordRecentSymbol } from "@desktop/data/recent-symbols";
 import { PriceChart, type LegendBar } from "../chart/PriceChart";
-import { back, chartInterval, chartSession, chartType, openSheet, setChartInterval, showToast, showVolume } from "../state";
+import { savedLayouts, savedTemplates, studiesFor } from "../chart/indicator-sets";
+import type { StudyRow } from "../chart/studies";
+import { back, chartInterval, chartSession, chartType, indicatorSet, openSheet, setChartInterval, showToast, showVolume } from "../state";
 import { BackIcon, CandlesIcon, ListAddIcon, ListAddedIcon, MoreIcon } from "../ui/icons";
 import { ServiceBar } from "../ui/ServiceBar";
 
@@ -24,6 +26,8 @@ export function stripIntervals(favorites: readonly string[], current: string): s
 
 export function ChartScreen(props: { symbol: string }) {
   const [legend, setLegend] = createSignal<LegendBar | null>(null);
+  const [rows, setRows] = createSignal<StudyRow[]>([]);
+  const studies = createMemo(() => studiesFor(indicatorSet(), chartInterval(), savedLayouts(), savedTemplates()));
   const [info] = createResource(() => props.symbol, (s) => getTickerInfo(s).catch(() => null));
   const quote = () => quoteFor(props.symbol);
   const intervals = createMemo(() => stripIntervals(favoriteIntervals(), chartInterval()));
@@ -112,7 +116,18 @@ export function ChartScreen(props: { symbol: string }) {
         </Show>
       </div>
 
-      <PriceChart symbol={props.symbol} interval={chartInterval()} session={chartSession()} type={chartType()} volume={showVolume()} onLegend={setLegend} />
+      <For each={rows()}>
+        {(r) => (
+          <div class="study" data-no-translate>
+            <span>{r.title}</span>
+            <Show when={!r.failed} fallback={<span class="is-error">Not available</span>}>
+              <For each={r.values}>{(v) => <b style={{ color: v.color }}>{v.text}</b>}</For>
+            </Show>
+          </div>
+        )}
+      </For>
+
+      <PriceChart symbol={props.symbol} interval={chartInterval()} session={chartSession()} type={chartType()} volume={showVolume()} studies={studies()} onLegend={setLegend} onStudies={setRows} />
 
       <footer class="strip">
         <div class="strip-intervals">

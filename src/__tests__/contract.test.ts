@@ -14,7 +14,7 @@ import { root, runtimeFiles } from "../../scripts/graph.mjs";
 import { NONE_ON_THE_PHONE } from "../bindings";
 
 /** A data plugin's events: no plugin runs on the phone, so nothing sends them and listening is harmless. */
-const PLUGIN_EVENTS = ["pluginTicks", "pluginTrade", "pluginsChanged"];
+const PLUGIN_EVENTS = ["pluginTicks", "pluginTrade", "pluginsChanged", "pluginScriptsChanged", "pluginEventsChanged"];
 
 const generated = readFileSync(join(root, "src/bindings.gen.ts"), "utf8");
 const block = (name: string): Set<string> => {
@@ -29,6 +29,8 @@ async function named(): Promise<Map<string, string[]>> {
   for (const file of (await runtimeFiles()) as string[]) {
     if (!/\.tsx?$/.test(file) || file.endsWith("bindings.gen.ts")) continue;
     const text = readFileSync(join(root, file), "utf8");
+    // Another `events` of a file without the bindings is its own.
+    if (!/["'](?:\.\.?\/)+bindings["']/.test(text)) continue;
     for (const m of text.matchAll(/\b(commands|events)\.(\w+)/g)) {
       const key = `${m[1]}.${m[2]}`;
       out.set(key, [...(out.get(key) ?? []), file]);

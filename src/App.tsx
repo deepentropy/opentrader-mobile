@@ -8,7 +8,7 @@ import type { FirstSyncMode } from "@desktop/data/cloud-sync/engine";
 import { WatchlistScreen } from "./screens/WatchlistScreen";
 import { ChartScreen } from "./screens/ChartScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
-import { ChartOptionsSheet, IntervalsSheet, ListsSheet, RowSheet, SearchSheet } from "./screens/sheets";
+import { ChartOptionsSheet, IndicatorsSheet, IntervalsSheet, ListsSheet, RowSheet, SearchSheet } from "./screens/sheets";
 import { screen, sheet, showToast, startNavigation, toast } from "./state";
 
 /** What a first sync does when the user has nothing to choose, in the words of its button. */
@@ -103,6 +103,9 @@ export function App() {
         </Match>
         <Match when={sheet()?.name === "intervals"}>
           <IntervalsSheet />
+        </Match>
+        <Match when={sheet()?.name === "indicators"}>
+          <IndicatorsSheet />
         </Match>
         <Match when={sheet()?.name === "chart-options"}>
           <ChartOptionsSheet />

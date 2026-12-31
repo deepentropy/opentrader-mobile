@@ -1,6 +1,8 @@
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 import solid from "vite-plugin-solid";
+// @ts-expect-error a build script, without types
+import { indicatorManifest } from "./opentrader/scripts/indicator-manifest-plugin.mjs";
 import tauriConf from "./src-tauri/tauri.conf.json";
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
@@ -8,7 +10,10 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const host = process.env.TAURI_DEV_HOST;
 
 export default defineConfig({
-  plugins: [solid()],
+  plugins: [solid(), indicatorManifest()],
+  worker: { format: "es" },
+  // As the desktop app's: the indicator library, kept as text in the page and its workers, takes one byte a character.
+  esbuild: { charset: "ascii" },
   resolve: {
     alias: [
       // The desktop app's code, read from the submodule's source.

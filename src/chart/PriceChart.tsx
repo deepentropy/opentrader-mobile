@@ -3,7 +3,7 @@
  * chart colours (the account's chart template), time scale (ticks and labels in the chart's time zone) and price
  * format. Older bars load as the user scrolls back, live bars merge into the last one.
  */
-import { Show, createEffect, createSignal, on, onCleanup, onMount } from "solid-js";
+import { Show, createEffect, createMemo, createSignal, getOwner, on, onCleanup, onMount, runWithOwner } from "solid-js";
 import {
   AreaSeries,
   BarSeries,
@@ -47,6 +47,8 @@ import { formatChartTime, formatTickMark } from "@desktop/window/chart/time-form
 import { zonedTimeScale } from "@desktop/window/chart/view/zoned-time-scale";
 import { themeVersion } from "../device";
 import type { ChartType } from "../state";
+import type { Studies } from "./indicator-sets";
+import type { ChartStudies, ShownSeries, StudyRow } from "./studies";
 import { barTimeZone, cleanBars, volumeColor, type Bar } from "./bars";
 
 export type LegendBar = Bar & { previousClose: number | null; hovered: boolean };
@@ -64,7 +66,9 @@ export function PriceChart(props: {
   session: SessionId;
   type: ChartType;
   volume: boolean;
+  studies: Studies;
   onLegend: (bar: LegendBar | null) => void;
+  onStudies: (rows: StudyRow[]) => void;
 }) {
   let host!: HTMLDivElement;
   let chart: IChartApi | undefined;
@@ -84,6 +88,10 @@ export function PriceChart(props: {
   /** When the bars came (UNIX seconds): the live volume goes on top of what they hold. */
   let loadedAt = 0;
   let hovering = false;
+  let hoveredAt: number | null = null;
+  let studies: ChartStudies | undefined;
+  /** What the bars on the chart are of (the props are ahead of it while others load). */
+  const [shown, setShown] = createSignal<ShownSeries | null>(null);
   const [status, setStatus] = createSignal<Status>({ kind: "loading" });
 
   const readTokens = () => readChartTokens(appearanceFrom(loadChartSettingsDefaults()));
@@ -110,6 +118,7 @@ export function PriceChart(props: {
         fontFamily: readFontFamily(),
         // The library's notice and link are in Settings > About.
         attributionLogo: false,
+        panes: { separatorColor: t.scaleLinesColor },
       },
       grid: {
         vertLines: { color: t.gridVertColor, visible: t.gridVertVisible, style: line(t.gridVertStyle) },
@@ -188,12 +197,15 @@ export function PriceChart(props: {
     if (!chart || !series) return;
     series.setData(bars.map(point));
     volume?.setData(bars.map(volumePoint));
+    studies?.render();
     if (frame && bars.length) {
       const shown = Math.max(20, Math.floor(host.clientWidth / FIRST_BAR_SPACING));
       chart.timeScale().setVisibleLogicalRange({ from: bars.length - shown, to: bars.length + 3 });
     }
     tellLegend(null);
   }
+
+  const tellStudies = () => props.onStudies(studies?.rows(hoveredAt) ?? []);
 
   /** The legend's bar: the one under the crosshair, else the newest. */
   function tellLegend(at: number | null): void {
@@ -210,6 +222,8 @@ export function PriceChart(props: {
       i = lo;
     }
     const b = bars[i];
+    hoveredAt = at === null ? null : (b?.time ?? null);
+    tellStudies();
     props.onLegend(b ? { ...b, previousClose: bars[i - 1]?.close ?? null, hovered: at !== null } : null);
   }
 
@@ -238,6 +252,7 @@ export function PriceChart(props: {
       aggregate = result.aggregate;
       applyTimeFormat();
       applyPriceFormat();
+      setShown({ symbol, interval, session });
       paint(true);
       setStatus(bars.length ? { kind: "ready" } : { kind: "empty", message: "No data for this symbol on this interval." });
     } catch (e) {
@@ -290,11 +305,17 @@ export function PriceChart(props: {
     else bars[bars.length - 1] = merged.bar;
     series.update(point(merged.bar));
     volume?.update(volumePoint(merged.bar));
+    studies?.live();
     if (s === "empty" && isChartableResolution(props.interval)) setStatus({ kind: "ready" });
     if (!hovering) tellLegend(null);
   }
 
   // ── Life ───────────────────────────────────────────────────────────────────
+
+  const owner = getOwner();
+  let wanted = false;
+  /** The same indicators read again (another change of the account's layouts) are the same ones. */
+  const chosen = createMemo(() => props.studies, undefined, { equals: (a, b) => JSON.stringify(a) === JSON.stringify(b) });
 
   onMount(() => {
     tokens = readTokens();
@@ -316,6 +337,33 @@ export function PriceChart(props: {
       if (r && r.from < PAGE_AHEAD) void loadOlder();
     });
 
+    // The indicators' code comes with the first ones.
+    createEffect(() => {
+      if (wanted || !props.studies.ids.length) return;
+      wanted = true;
+      void import("./studies")
+        .then(({ createStudies }) => {
+          if (!chart) return;
+          runWithOwner(owner, () => {
+            studies = createStudies({
+              chart: c,
+              bars: () => bars,
+              series: () => series,
+              shown,
+              studies: chosen,
+              tokens: () => tokens,
+              formatPrice: (v) => chartPriceFormat(tokens.precision, sessions)?.format(v) ?? v.toFixed(2),
+              changed: tellStudies,
+            });
+          });
+          tellStudies();
+        })
+        .catch((e) => {
+          wanted = false;
+          console.warn("[chart] indicators", e);
+        });
+    });
+
     let stopLive: (() => void) | null = null;
     let gone = false;
     void subscribeBars(() => props.symbol, () => props.interval, onLiveBar, () => props.session).then((stop) => {
@@ -329,6 +377,7 @@ export function PriceChart(props: {
       void setLiveSymbol(null).catch(() => {});
       c.remove();
       chart = undefined;
+      studies = undefined;
     });
   });
 

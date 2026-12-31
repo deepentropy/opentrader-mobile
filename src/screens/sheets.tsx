@@ -10,7 +10,24 @@ import { isLockedList, newRow, watchlistStore } from "@desktop/data/watchlist-st
 import { FLAG_HEX } from "@desktop/data/watchlist";
 import { FLAG_COLORS } from "@desktop/data/symbol-flags";
 import { intervalKind, longIntervalLabel } from "@desktop/window/chart/interval-favorites";
-import { CHART_TYPES, chartInterval, chartSession, chartType, closeSheet, go, setChartInterval, setChartSession, setChartType, setShowVolume, showToast, showVolume } from "../state";
+import { LATEST, NONE, savedLayouts, savedTemplates, studiesFor, type IndicatorSet } from "../chart/indicator-sets";
+import {
+  CHART_TYPES,
+  chartInterval,
+  chartSession,
+  chartType,
+  closeSheet,
+  go,
+  indicatorSet,
+  openSheet,
+  setChartInterval,
+  setChartSession,
+  setChartType,
+  setIndicatorSet,
+  setShowVolume,
+  showToast,
+  showVolume,
+} from "../state";
 import { Choice, Sheet } from "../ui/Sheet";
 import { CheckIcon, CloseIcon, PlusIcon, SearchIcon, TrashIcon } from "../ui/icons";
 
@@ -274,7 +291,43 @@ function Toggle(props: { label: string; note?: string; on: boolean; onChange: (o
 }
 export { Toggle };
 
+/** The saved layouts and templates to take the indicators of. */
+export function IndicatorsSheet() {
+  // The names come with the indicators' code.
+  const [nameOf] = createResource(async () => (await import("../chart/studies")).indicatorName);
+  const names = (ids: string[]) => (nameOf() ? [...new Set(ids.map((id) => nameOf()!(id) ?? "Script"))].join(", ") : "");
+  const note = (choice: string) => names(studiesFor(choice, chartInterval(), savedLayouts(), savedTemplates()).ids);
+  const current = () => ([NONE, ...savedLayouts().map((s) => s.id), ...savedTemplates().map((s) => s.id)].includes(indicatorSet()) ? indicatorSet() : LATEST);
+  const pick = (id: string) => {
+    setIndicatorSet(id);
+    closeSheet();
+  };
+  const Sets = (props: { title: string; sets: IndicatorSet[] }) => (
+    <Show when={props.sets.length}>
+      <div class="sheet-label">{props.title}</div>
+      <For each={props.sets}>{(s) => <Choice label={s.name} note={note(s.id)} checked={s.id === current()} onPick={() => pick(s.id)} />}</For>
+    </Show>
+  );
+  return (
+    <Sheet title="Indicators" tall>
+      <div class="sheet-scroll">
+        <Show
+          when={savedLayouts().length || savedTemplates().length}
+          fallback={<p class="sheet-note">Save a chart layout or an indicator template with indicators in OpenTrader on your computer. With sync on, it appears here.</p>}
+        >
+          <Choice label="None" checked={current() === NONE} onPick={() => pick(NONE)} />
+          <Choice label="Last saved layout" note={note(LATEST)} checked={current() === LATEST} onPick={() => pick(LATEST)} />
+          <Sets title="Layouts" sets={savedLayouts()} />
+          <Sets title="Indicator templates" sets={savedTemplates()} />
+        </Show>
+      </div>
+    </Sheet>
+  );
+}
+
 export function ChartOptionsSheet() {
+  const indicators = () =>
+    indicatorSet() === NONE ? "None" : ([...savedLayouts(), ...savedTemplates()].find((s) => s.id === indicatorSet()) ?? savedLayouts()[0] ?? savedTemplates()[0])?.name ?? "None";
   return (
     <Sheet title="Chart">
       <div class="chips chips-even">
@@ -286,6 +339,7 @@ export function ChartOptionsSheet() {
           )}
         </For>
       </div>
+      <Choice label="Indicators" note={indicators()} onPick={() => openSheet({ name: "indicators" })} />
       <Toggle label="Volume" on={showVolume()} onChange={setShowVolume} />
       <Toggle
         label="Extended trading hours"

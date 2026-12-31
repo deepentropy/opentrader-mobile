@@ -429,6 +429,21 @@ button {
   font-weight: 500;
 }
 
+.study {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding: 0 var(--edge) 4px;
+  overflow: hidden;
+  color: var(--ot-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.study b {
+  font-weight: 500;
+}
+
 .chart-area {
   position: relative;
   flex: 1;
