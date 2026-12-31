@@ -115,9 +115,29 @@ pub fn run() {
             service::init(app.handle());
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running the app");
+        .build(tauri::generate_context!())
+        .expect("error while running the app")
+        .run(|_app, event| {
+            // The plugins had this event first: the saved state is on disk.
+            if let tauri::RunEvent::Exit = event {
+                leave();
+            }
+        });
 }
+
+/// Ends the process at once. The shell's own end (`exit`) destroys the C++ libraries' globals while the WebView's
+/// threads still use them, and Android reported a crash at some closings ("pthread_mutex_lock called on a destroyed
+/// mutex").
+#[cfg(target_os = "android")]
+fn leave() {
+    extern "C" {
+        fn _exit(code: i32) -> !;
+    }
+    // SAFETY: ends the process without running anything else of it.
+    unsafe { _exit(0) }
+}
+#[cfg(not(target_os = "android"))]
+fn leave() {}
 
 /// The `ticker-icon` answer: the logo with its content type, or the error as text.
 fn icon_response<E: std::fmt::Display>(answer: Result<(Vec<u8>, String), E>) -> tauri::http::Response<Vec<u8>> {
