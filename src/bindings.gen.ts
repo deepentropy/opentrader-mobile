@@ -5,15 +5,6 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 
 /** Commands */
 export const commands = {
-	/**  Opens the loopback address the browser returns to; its port. */
-	communityAuthListen: () => typedError<number, string>(__TAURI_INVOKE("community_auth_listen")),
-	/**
-	 *  Waits for the browser on the address `community_auth_listen` opened; the query it brings (`state`, then `code`
-	 *  or `error`).
-	 */
-	communityAuthWait: () => typedError<string, string>(__TAURI_INVOKE("community_auth_wait")),
-	/**  Ends a sign-in in progress. */
-	communityAuthCancel: () => __TAURI_INVOKE<void>("community_auth_cancel"),
 	/**  The saved session token, if any. */
 	communityTokenGet: () => __TAURI_INVOKE<string | null>("community_token_get"),
 	/**  Saves the session token (none: signed out). An error: it lasts until the app closes. */

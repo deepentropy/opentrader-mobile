@@ -1,5 +1,6 @@
 package com.opentrader.mobile
 
+import android.content.Intent
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -16,12 +17,25 @@ class MainActivity : TauriActivity() {
    */
   @Volatile private var insets = "0,0,0,0,0"
 
+  /** The query of the address the browser came back on after a sign-in, until the page reads it (src/sign-in.ts). */
+  @Volatile private var signInAnswer = ""
+  private var page: WebView? = null
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
   }
 
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    val address = intent.data ?: return
+    if (address.scheme != "opentrader-mobile" || address.host != "signed-in") return
+    signInAnswer = address.encodedQuery ?: return
+    page?.evaluateJavascript("window.dispatchEvent(new Event('opentrader-signed-in'))", null)
+  }
+
   override fun onWebViewCreate(webView: WebView) {
+    page = webView
     webView.addJavascriptInterface(SystemBridge(), "OpenTraderSystem")
     AppUpdate.changed = { webView.post { webView.evaluateJavascript("window.dispatchEvent(new Event('opentrader-update'))", null) } }
     ViewCompat.setOnApplyWindowInsetsListener(webView) { view, windowInsets ->
@@ -37,6 +51,10 @@ class MainActivity : TauriActivity() {
   inner class SystemBridge {
     @JavascriptInterface
     fun insets(): String = insets
+
+    /** Given once. */
+    @JavascriptInterface
+    fun takeSignInAnswer(): String = signInAnswer.also { signInAnswer = "" }
 
     /** The app's own updates: where they are, as JSON, and the two things the page can ask (AppUpdate.kt). */
     @JavascriptInterface

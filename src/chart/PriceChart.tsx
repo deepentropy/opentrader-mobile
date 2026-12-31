@@ -36,7 +36,8 @@ import {
   type LiveBar,
   type SessionId,
 } from "@desktop/data/datafeed";
-import { mergeLiveBar, type LiveVolumeBase } from "@desktop/data/live-merge";
+import { loadedSpan, mergeLiveBar, type LiveVolumeBase } from "@desktop/data/live-merge";
+import { serverNowSec } from "@desktop/data/server-clock";
 import { symbolSessions, type SymbolSessions } from "@desktop/data/session";
 import { timezone } from "@desktop/data/chart-timezone";
 import { readChartTokens, readFontFamily, type ChartTokens } from "@desktop/window/chart/chart-tokens";
@@ -80,6 +81,8 @@ export function PriceChart(props: {
   let paging = false;
   let noOlderBars = false;
   let liveVolBase: LiveVolumeBase | null = null;
+  /** When the bars came (UNIX seconds): the live volume goes on top of what they hold. */
+  let loadedAt = 0;
   let hovering = false;
   const [status, setStatus] = createSignal<Status>({ kind: "loading" });
 
@@ -229,6 +232,7 @@ export function PriceChart(props: {
       const [result, found] = await Promise.all([getBars(symbol, interval, session, () => id === loadId), symbolSessions(symbol).catch(() => null)]);
       if (id !== loadId) return;
       sessions = found;
+      loadedAt = serverNowSec();
       bars = cleanBars(result.bars);
       daily = result.daily ? cleanBars(result.daily) : null;
       aggregate = result.aggregate;
@@ -275,7 +279,10 @@ export function PriceChart(props: {
     const s = status().kind;
     // While the history loads, it brings this bar.
     if (!series || s === "loading" || s === "error") return;
-    const merged = mergeLiveBar(bars[bars.length - 1], bar, props.interval, liveVolBase, (day) => daily?.find((c) => c.time === day)?.volume ?? 0);
+    const merged = mergeLiveBar(bars[bars.length - 1], bar, props.interval, liveVolBase, {
+      ...loadedSpan(props.symbol, loadedAt),
+      todayVolume: (day) => daily?.find((c) => c.time === day)?.volume ?? 0,
+    });
     if (!merged) return;
     liveVolBase = merged.volBase;
     if (!merged.changed) return;

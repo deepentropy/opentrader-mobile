@@ -21,10 +21,16 @@ type AnyEvent = {
 
 type Answer<T> = { status: "ok"; data: T } | { status: "error"; error: string };
 
-/** Desktop commands the shared modules call on the phone, answered as a desktop with no data plugin does. */
+const noLoopback = async (): Promise<Answer<never>> => ({ status: "error", error: "no loopback sign-in on the phone" });
+
+/** Desktop commands the shared modules name on the phone: a desktop with no data plugin's answers, and none for the
+ *  sign-in's loopback address, which the phone does not use (sign-in.ts). */
 export const NONE_ON_THE_PHONE = {
   pluginsStatus: async (): Promise<{ port: number; listening: boolean; error: string | null; plugins: any[] }> => ({ port: 0, listening: false, error: null, plugins: [] }),
   pluginEvents: async (_symbol: string): Promise<Answer<any[]>> => ({ status: "ok", data: [] }),
+  communityAuthListen: noLoopback,
+  communityAuthWait: noLoopback,
+  communityAuthCancel: async (): Promise<void> => {},
 };
 
 const notHere = (name: string): AnyCommand => () => Promise.reject(new Error(`${name} is not available on the phone`));

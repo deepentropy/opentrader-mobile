@@ -23,9 +23,6 @@ use tauri_specta::{collect_commands, collect_events, Builder};
 fn specta_builder() -> Builder<tauri::Wry> {
     Builder::<tauri::Wry>::new()
         .commands(collect_commands![
-            community::community_auth_listen,
-            community::community_auth_wait,
-            community::community_auth_cancel,
             community::community_token_get,
             community::community_token_set,
             commands::get_daily_history,

@@ -1,5 +1,5 @@
 /*
- * Account and settings: the sign-in (the desktop app's account, through the phone's browser), the account sync that
+ * Account and settings: the sign-in (the desktop app's account, in a browser tab over the app), the account sync that
  * brings the watchlists and settings, the theme, and what the build is made of.
  */
 import { For, Show, createResource, createSignal } from "solid-js";
@@ -11,6 +11,7 @@ import { renameThisDevice, thisDevice } from "@desktop/data/cloud-sync/device";
 import { CHART_LIBRARY_NOTICE } from "@desktop/data/open-source-notices";
 import { commands } from "../bindings";
 import { setTheme, themeSetting, type ThemeSetting } from "../device";
+import { browserTab } from "../sign-in";
 import { back, showToast } from "../state";
 import { BackIcon } from "../ui/icons";
 import { ServiceBar } from "../ui/ServiceBar";
@@ -53,7 +54,7 @@ export function SettingsScreen() {
   const [deviceName, setDeviceName] = createSignal(thisDevice().name);
 
   function start(provider: string): void {
-    signIn(provider).catch((e) => {
+    signIn(provider, browserTab).catch((e) => {
       const message = e instanceof Error ? e.message : String(e);
       if (message !== "cancelled") showToast(message);
     });
@@ -84,7 +85,7 @@ export function SettingsScreen() {
                     when={!signingIn()}
                     fallback={
                       <>
-                        <p class="note">Finish the sign-in in the browser, then come back to the app.</p>
+                        <p class="note">Finish the sign-in in the browser tab. If you closed it, cancel and start again.</p>
                         <button type="button" class="btn" onClick={cancelSignIn}>
                           Cancel
                         </button>

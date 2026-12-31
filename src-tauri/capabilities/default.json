@@ -3,5 +3,13 @@
   "identifier": "default",
   "description": "The app's one window",
   "windows": ["main"],
-  "permissions": ["core:default", "opener:default", "store:default"]
+  "permissions": [
+    "core:default",
+    "opener:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://community.opentrader.markets/auth/*", "app": "inAppBrowser" }]
+    },
+    "store:default"
+  ]
 }
