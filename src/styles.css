@@ -14,6 +14,11 @@
   --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--inset-bottom, 0px));
   /* The bottom edge's cover: the keyboard when it is shown. */
   --cover-bottom: max(var(--safe-bottom), var(--keyboard, 0px));
+  /* A chosen chip's text, readable on its background. */
+  --chip-on: var(--ot-blue-600);
+}
+html.theme-dark {
+  --chip-on: var(--ot-blue-300);
 }
 
 html,
@@ -164,6 +169,13 @@ button {
 .btn-main:active {
   background: var(--ot-accent-press);
 }
+.btn-provider {
+  position: relative;
+}
+.btn-provider svg {
+  position: absolute;
+  inset-inline-start: 16px;
+}
 .btn-choice {
   flex-direction: column;
   align-items: flex-start;
@@ -217,7 +229,7 @@ button {
 .chip.is-on {
   background: var(--ot-surface-accent-soft);
   border-color: transparent;
-  color: var(--ot-accent-text);
+  color: var(--chip-on);
 }
 
 .avatar {
@@ -768,6 +780,9 @@ button {
 .settings {
   padding: 12px var(--edge) calc(24px + var(--cover-bottom));
 }
+.settings::-webkit-scrollbar {
+  display: none;
+}
 .card {
   margin-bottom: 12px;
   padding: 14px;
@@ -776,9 +791,14 @@ button {
   background: var(--ot-surface-raised);
 }
 .card h2 {
+  display: flex;
+  align-items: center;
   margin: 0 0 8px;
   font-size: 16px;
   font-weight: 600;
+}
+.card > :last-child {
+  margin-bottom: 0;
 }
 .card .chips,
 .card .choice {
@@ -791,10 +811,6 @@ button {
   margin: 0 0 10px;
   color: var(--ot-text-muted);
   font-size: 14px;
-}
-.note a {
-  color: var(--ot-accent-text);
-  word-break: break-all;
 }
 .line {
   display: flex;
@@ -817,6 +833,124 @@ button {
   gap: 6px;
   color: var(--ot-text-muted);
   font-size: 13px;
+}
+
+/* The field's own rule in a sheet stretches it along a row; here it stands in a column. */
+.settings .field input {
+  flex: none;
+  border: 1px solid var(--ot-line-control);
+}
+.settings .field input:focus {
+  border-color: var(--ot-accent);
+}
+.field-label {
+  display: flex;
+  align-items: center;
+}
+.spinner-small {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+  box-sizing: border-box;
+}
+.version {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  text-align: start;
+}
+.version-codes {
+  display: block;
+  color: var(--ot-text-muted);
+  font-size: 13px;
+}
+
+/* An "i" and its bubble (ui/Info.tsx). The finger's area is larger than the drawing and moves nothing around it. */
+.info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--tap);
+  height: var(--tap);
+  margin: -12px 0 -12px -8px;
+  color: var(--ot-text-muted);
+}
+.info[aria-expanded="true"] {
+  color: var(--chip-on);
+}
+.bubble {
+  position: fixed;
+  z-index: 15;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 24px));
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--ot-surface-tooltip);
+  color: var(--ot-text-on-tooltip);
+  font-size: 14px;
+  box-sizing: border-box;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  animation: fade 0.12s ease-out;
+}
+.bubble::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: calc(var(--tip) - 5px);
+  width: 10px;
+  height: 10px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.bubble.is-over::before {
+  top: auto;
+  bottom: -4px;
+}
+
+/* Rows of a card, edge to edge. */
+.card-rows {
+  padding-bottom: 4px;
+}
+.card-rows h2 {
+  margin-bottom: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  border-top: 1px solid var(--ot-line-faint);
+  text-align: start;
+}
+.card-rows h2 + .row {
+  border-top: 0;
+}
+.row:is(button):active {
+  background: var(--ot-surface-hover);
+}
+.row > svg {
+  flex: none;
+  color: var(--ot-text-muted);
+}
+.row-label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+.row-text {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px 0;
+}
+.row-note,
+.row-value {
+  color: var(--ot-text-muted);
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .toast {

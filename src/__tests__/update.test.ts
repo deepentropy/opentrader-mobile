@@ -12,8 +12,11 @@ describe("the app's own updates", () => {
     expect(isDue(1e12 + hour, 1e12)).toBe(true);
   });
   it("says what happens", () => {
-    expect(updateLine({ kind: "available", version: "0.1.4" })).toBe("Version 0.1.4 is available.");
-    expect(updateLine({ kind: "downloading", version: "0.1.4", percent: 12 })).toBe("Downloading version 0.1.4: 12 %");
+    expect(updateLine({ kind: "available", version: "0.1.4" }, null)).toBe("Version 0.1.4 is available.");
+    expect(updateLine({ kind: "downloading", version: "0.1.4", percent: 12 }, null)).toBe("Downloading version 0.1.4: 12 %");
+    expect(updateLine({ kind: "idle" }, null)).toBe("Not checked yet.");
+    expect(updateLine({ kind: "idle" }, "31/12/2026 09:10")).toBe("Last checked on 31/12/2026 09:10.");
+    expect(updateLine({ kind: "current" }, "31/12/2026 09:10")).toBe("Up to date. Checked on 31/12/2026 09:10.");
   });
   it("releases what AppUpdate.kt accepts", () => {
     const m = manifest({ version: "0.1.4", versionCode: 100004, sha256: "a".repeat(64), size: 5 });

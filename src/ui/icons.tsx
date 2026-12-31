@@ -22,6 +22,13 @@ export const AccountIcon = icon(() => (
     <path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" />
   </>
 ));
+export const InfoIcon = icon(() => (
+  <>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 11.500v4.500M12 8v.01" />
+  </>
+));
+export const NextIcon = icon(() => <path d="M9 5l7 7-7 7" />);
 export const DownIcon = icon(() => <path d="M6 9.5l6 6 6-6" />);
 export const PlusIcon = icon(() => <path d="M12 5v14M5 12h14" />);
 export const CheckIcon = icon(() => <path d="M5 12.500l4.5 4.500L19 7.5" />);
