@@ -506,8 +506,6 @@ button {
 }
 .sheet-handle {
   flex: none;
-  align-self: center;
-  width: 64px;
   height: 20px;
   background: radial-gradient(ellipse 18px 2px at center, var(--ot-line-heavy) 99%, transparent 100%);
 }
@@ -516,6 +514,17 @@ button {
   padding: 2px var(--edge) 10px;
   font-size: 17px;
   font-weight: 600;
+}
+.sheet-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 4px;
+}
+.sheet-head > .sheet-title {
+  min-width: 0;
+  padding-block: 0;
 }
 .sheet-layer > .sheet > .sheet-title:first-child {
   padding-top: 18px;
