@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#0f0f0f" />
     <title>OpenTrader</title>
-    <!-- Painted before any script loads; index.tsx removes it once the app is drawn. White in both themes, as Android's own launch screen before it (themes.xml). -->
+    <!-- Painted before any script loads; index.tsx removes it once the app is drawn. Empty and white in both themes: Android's own launch screen, the logo on white, stays over it until then (MainActivity.kt). -->
     <style>
       html, body { margin: 0; height: 100%; background: #ffffff; }
-      #splash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #ffffff; color: #0f0f0f; font: 600 20px system-ui, sans-serif; letter-spacing: 0.02em; }
+      #splash { position: fixed; inset: 0; background: #ffffff; }
     </style>
   </head>
   <body>
-    <div id="splash">OpenTrader</div>
+    <div id="splash"></div>
     <div id="root"></div>
     <script type="module" src="/src/index.tsx"></script>
   </body>

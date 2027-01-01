@@ -1,6 +1,7 @@
 package com.opentrader.mobile
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -21,11 +22,31 @@ class MainActivity : TauriActivity() {
   @Volatile private var signInAnswer = ""
   private var page: WebView? = null
 
+  /** Takes Android's launch screen away, while it is held over the page that is still loading (Android 12 and later). */
+  private var removeLaunchScreen: (() -> Unit)? = null
+  private var appDrawn = false
+  private var darkTheme = false
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
     // Dark icons on the white launch screen; the page then sets them for its own theme.
     systemBarIcons(darkTheme = false)
+    // The logo stays until the page says the app is drawn: nothing blank is seen in between.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      splashScreen.setOnExitAnimationListener { screen ->
+        removeLaunchScreen = { screen.remove() }
+        if (appDrawn) endLaunchScreen()
+      }
+    }
+  }
+
+  private fun endLaunchScreen() {
+    appDrawn = true
+    removeLaunchScreen?.invoke()
+    removeLaunchScreen = null
+    // Removing the launch screen can put back the icons it found.
+    systemBarIcons(darkTheme)
   }
 
   private fun systemBarIcons(darkTheme: Boolean) {
@@ -77,7 +98,20 @@ class MainActivity : TauriActivity() {
     /** The page's theme (it can differ from the system's): the system bars' icons are drawn to be read on it. */
     @JavascriptInterface
     fun setDarkTheme(dark: Boolean) {
-      runOnUiThread { systemBarIcons(dark) }
+      runOnUiThread {
+        darkTheme = dark
+        systemBarIcons(dark)
+      }
+    }
+
+    /** The app is in the page: the launch screen goes once the WebView has it on the screen. */
+    @JavascriptInterface
+    fun appDrawn() {
+      runOnUiThread {
+        page?.postVisualStateCallback(0, object : WebView.VisualStateCallback() {
+          override fun onComplete(requestId: Long) = endLaunchScreen()
+        })
+      }
     }
   }
 }
